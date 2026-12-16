@@ -14,8 +14,8 @@ class AppStrings {
 
   String get inputLabel => isZh ? '输入文本' : 'Input Text';
   String get inputHint => isZh
-      ? '在此粘贴或输入要转为语音的文字……最多 1500 字。'
-      : 'Paste or type text to convert into speech… Max 1500 characters.';
+      ? '在此粘贴或输入要转为语音的文字……最多 5000 字。'
+      : 'Paste or type text to convert into speech… Max 5000 characters.';
   String get clear => isZh ? '清空' : 'Clear';
   String get characters => isZh ? '字' : 'chars';
   String get longTextHint => isZh
@@ -62,7 +62,7 @@ class AppStrings {
 
   String get errorEmptyText => isZh ? '请输入要合成的文本' : 'Please enter text to synthesize';
   String get errorNoVoice => isZh ? '请选择发音人' : 'Please select a voice';
-  String get errorTextTooLong => isZh ? '文本最多 1500 字' : 'Text is limited to 1500 characters';
+  String get errorTextTooLong => isZh ? '文本最多 5000 字' : 'Text is limited to 5000 characters';
   String get errorSynthesis => isZh ? '合成失败' : 'Synthesis failed';
   String get errorEmptyAudio => isZh ? '合成结果为空, 请检查文本或发音人' : 'Empty result. Check text or voice.';
   String get errorNetwork => isZh ? '网络连接失败, 请检查网络后重试' : 'Network error. Check connection and retry.';
@@ -79,6 +79,13 @@ class AppStrings {
       ? '当前平台缺少音频播放组件, 请检查应用安装是否完整'
       : 'Audio playback component is unavailable on this platform';
   String get retry => isZh ? '重试' : 'Retry';
+
+  String get donateTip => isZh
+      ? '如果这个功能对你有帮助，能请我喝杯咖啡吗？'
+      : 'If this feature helps you, could you buy me a coffee?';
+  String get donateContinue => isZh ? '继续使用' : 'Continue';
+  String get donateClose => isZh ? '关闭' : 'Close';
+  String get donateAlt => isZh ? '微信收款码' : 'WeChat Pay QR code';
 
   String get saved => isZh ? '已保存' : 'Saved';
   String get shared => isZh ? '已分享' : 'Shared';

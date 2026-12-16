@@ -38,8 +38,22 @@ class AudioController {
   }
 
   Future<void> play() => _guard(_player.play);
+
+  /// 从头播放: just_audio 在 completed 状态直接 play() 不可靠。
+  Future<void> playFromStart() => _guard(() async {
+        await _player.seek(Duration.zero);
+        await _player.play();
+      });
+
   Future<void> pause() => _guard(_player.pause);
-  Future<void> stop() => _guard(_player.stop);
+
+  Future<void> stop() => _guard(() async {
+        await _player.stop();
+        if (_player.duration != null) {
+          await _player.seek(Duration.zero);
+        }
+      });
+
   Future<void> seek(Duration position) => _guard(() => _player.seek(position));
 
   Future<void> dispose() => _guard(_player.dispose);

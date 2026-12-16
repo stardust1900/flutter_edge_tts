@@ -1,6 +1,6 @@
 {
-    "name": "flutter_edge_tts",
-    "short_name": "flutter_edge_tts",
+    "name": "Edge TTS 配音",
+    "short_name": "Edge TTS 配音",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

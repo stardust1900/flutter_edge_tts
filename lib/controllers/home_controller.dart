@@ -152,7 +152,16 @@ class HomeController extends ChangeNotifier {
     if (playerState.playing) {
       nextPhase = SynthPhase.playing;
     } else if (playerState.processingState == ProcessingState.completed) {
-      nextPhase = SynthPhase.stopped;
+      // 播放结束后回到起点, 让进度条与按钮都恢复到可重新试听状态。
+      unawaited(_audio.seek(Duration.zero));
+      _state = _state.copyWith(
+        phase: SynthPhase.stopped,
+        progress: 0,
+        clearError: true,
+        message: strings.statusStopped,
+      );
+      notifyListeners();
+      return;
     } else if (_state.phase == SynthPhase.playing) {
       nextPhase = SynthPhase.paused;
     } else {
@@ -378,15 +387,13 @@ class HomeController extends ChangeNotifier {
   void stop() {
     _cancelRequested = true;
     unawaited(_audio.stop());
-    if (_state.isBusy) {
-      _state = _state.copyWith(
-        phase: SynthPhase.stopped,
-        progress: 0,
-        clearError: true,
-        message: strings.statusStopped,
-      );
-      notifyListeners();
-    }
+    _state = _state.copyWith(
+      phase: SynthPhase.stopped,
+      progress: 0,
+      clearError: true,
+      message: strings.statusStopped,
+    );
+    notifyListeners();
   }
 
   Future<void> seek(Duration position) => _audio.seek(position);
@@ -399,9 +406,20 @@ class HomeController extends ChangeNotifier {
     }
     if (_audio.isPlaying) {
       await _audio.pause();
-    } else {
-      await _audio.play();
+      return;
     }
+    if (_state.phase == SynthPhase.stopped) {
+      await _audio.playFromStart();
+      _state = _state.copyWith(
+        phase: SynthPhase.playing,
+        progress: 0,
+        clearError: true,
+        message: strings.statusPlaying,
+      );
+      notifyListeners();
+      return;
+    }
+    await _audio.play();
   }
 
   Future<void> saveAudio() async {

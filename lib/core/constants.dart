@@ -1,6 +1,6 @@
 /// 全局常量: 文本限制、默认参数、缓存键与常用语言顺序。
 class AppConstants {
-  static const int maxTextLength = 1500;
+  static const int maxTextLength = 5000;
   static const int longTextHintLength = 1000;
   static const int detectSampleLength = 400;
 

@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../controllers/home_controller.dart';
+import '../l10n/app_strings.dart';
 import '../services/preferences_service.dart';
 import '../widgets/action_bar.dart';
+import '../widgets/app_drawer.dart';
 import '../widgets/app_toast.dart';
 import '../widgets/audio_player_card.dart';
 import '../widgets/parameter_card.dart';
@@ -15,10 +18,14 @@ class HomeScreen extends StatefulWidget {
     super.key,
     required this.preferences,
     this.controller,
+    this.forceAndroidLayout,
+    this.shouldShowDonation,
   });
 
   final PreferencesService preferences;
   final HomeController? controller;
+  final bool? forceAndroidLayout;
+  final bool Function()? shouldShowDonation;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -47,137 +54,181 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  static const BoxDecoration _background = BoxDecoration(
+    gradient: LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [Color(0xFF0B1020), Color(0xFF111A35), Color(0xFF1B2446)],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
         final strings = controller.strings;
+        final isAndroid = widget.forceAndroidLayout ??
+            (defaultTargetPlatform == TargetPlatform.android);
         return Scaffold(
           backgroundColor: Colors.transparent,
+          drawer: isAndroid
+              ? AppDrawer(controller: controller, strings: strings)
+              : null,
           body: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0B1020), Color(0xFF111A35), Color(0xFF1B2446)],
-              ),
-            ),
+            decoration: _background,
             child: SafeArea(
-              child: Column(
-                children: [
-                  _Header(controller: controller),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-                      child: Center(
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 1240),
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final wide = constraints.maxWidth >= 900;
-                              final gap = const SizedBox(height: 18);
-                              if (wide) {
-                                return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      flex: 5,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          TextInputCard(
-                                              controller: controller,
-                                              strings: strings),
-                                          gap,
-                                          ParameterCard(
-                                              controller: controller,
-                                              strings: strings),
-                                          gap,
-                                          ActionBar(
-                                              controller: controller,
-                                              strings: strings),
-                                        ],
-                                      ),
-                                    ),
-                                    const SizedBox(width: 20),
-                                    Expanded(
-                                      flex: 4,
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        children: [
-                                          VoiceSelectorCard(
-                                              controller: controller,
-                                              strings: strings),
-                                          gap,
-                                          StatusPanel(
-                                              controller: controller,
-                                              strings: strings),
-                                          gap,
-                                          AudioPlayerCard(
-                                              controller: controller,
-                                              strings: strings),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              }
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  TextInputCard(
-                                      controller: controller, strings: strings),
-                                  gap,
-                                  VoiceSelectorCard(
-                                      controller: controller, strings: strings),
-                                  gap,
-                                  ParameterCard(
-                                      controller: controller, strings: strings),
-                                  gap,
-                                  ActionBar(
-                                      controller: controller, strings: strings),
-                                  gap,
-                                  StatusPanel(
-                                      controller: controller, strings: strings),
-                                  gap,
-                                  AudioPlayerCard(
-                                      controller: controller, strings: strings),
-                                ],
-                              );
-                            },
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      strings.footer,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: Color(0xFF64748B),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              child: isAndroid
+                  ? _buildAndroidBody(strings)
+                  : _buildDesktopBody(strings),
             ),
           ),
         );
       },
     );
   }
+
+  Widget _buildAndroidBody(AppStrings strings) {
+    return Column(
+      children: [
+        _Header(controller: controller, showMenu: true, showSubtitle: false),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  TextInputCard(controller: controller, strings: strings),
+                  const SizedBox(height: 18),
+                  ActionBar(
+                    controller: controller,
+                    strings: strings,
+                    shouldShowDonation: widget.shouldShowDonation,
+                  ),
+                  const SizedBox(height: 18),
+                  AudioPlayerCard(controller: controller, strings: strings),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDesktopBody(AppStrings strings) {
+    return Column(
+      children: [
+        _Header(controller: controller),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1240),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wide = constraints.maxWidth >= 900;
+                    final gap = const SizedBox(height: 18);
+                    if (wide) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                TextInputCard(
+                                    controller: controller, strings: strings),
+                                gap,
+                                ActionBar(
+                                  controller: controller,
+                                  strings: strings,
+                                  shouldShowDonation:
+                                      widget.shouldShowDonation,
+                                ),
+                                gap,
+                                AudioPlayerCard(
+                                    controller: controller, strings: strings),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            flex: 4,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                VoiceSelectorCard(
+                                    controller: controller, strings: strings),
+                                gap,
+                                ParameterCard(
+                                    controller: controller, strings: strings),
+                                gap,
+                                StatusPanel(
+                                    controller: controller, strings: strings),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        TextInputCard(
+                            controller: controller, strings: strings),
+                        gap,
+                        VoiceSelectorCard(
+                            controller: controller, strings: strings),
+                        gap,
+                        ParameterCard(
+                            controller: controller, strings: strings),
+                        gap,
+                        ActionBar(
+                          controller: controller,
+                          strings: strings,
+                          shouldShowDonation: widget.shouldShowDonation,
+                        ),
+                        gap,
+                        StatusPanel(controller: controller, strings: strings),
+                        gap,
+                        AudioPlayerCard(
+                            controller: controller, strings: strings),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            strings.footer,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.controller});
+  const _Header({
+    required this.controller,
+    this.showMenu = false,
+    this.showSubtitle = true,
+  });
 
   final HomeController controller;
+  final bool showMenu;
+  final bool showSubtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -187,6 +238,14 @@ class _Header extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          if (showMenu) ...[
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).openAppDrawerTooltip,
+              onPressed: () => Scaffold.of(context).openDrawer(),
+              icon: const Icon(Icons.menu),
+            ),
+            const SizedBox(width: 6),
+          ],
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -205,28 +264,32 @@ class _Header extends StatelessWidget {
                 Text(
                   strings.appTitle,
                   style: Theme.of(context).textTheme.headlineLarge,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  strings.subtitle,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF94A3B8),
-                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
+                if (showSubtitle) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    strings.subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF94A3B8),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ],
             ),
           ),
-          SegmentedButton<String>(
-            segments: const [
-              ButtonSegment(value: 'zh', label: Text('中文')),
-              ButtonSegment(value: 'en', label: Text('EN')),
-            ],
-            selected: <String>{controller.uiLanguage},
-            onSelectionChanged: (selection) =>
-                controller.setUiLanguage(selection.first),
-          ),
+          if (!showMenu)
+            SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'zh', label: Text('中文')),
+                ButtonSegment(value: 'en', label: Text('EN')),
+              ],
+              selected: <String>{controller.uiLanguage},
+              onSelectionChanged: (selection) =>
+                  controller.setUiLanguage(selection.first),
+            ),
         ],
       ),
     );

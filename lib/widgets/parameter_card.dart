@@ -27,9 +27,14 @@ class ParameterCard extends StatelessWidget {
               children: [
                 const Icon(Icons.tune, color: Color(0xFF22D3EE)),
                 const SizedBox(width: 10),
-                Text(strings.parameterSection,
-                    style: Theme.of(context).textTheme.titleLarge),
-                const Spacer(),
+                Expanded(
+                  child: Text(
+                    strings.parameterSection,
+                    style: Theme.of(context).textTheme.titleLarge,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 8),
                 TextButton.icon(
                   onPressed: controller.resetParameters,
                   icon: const Icon(Icons.restart_alt, size: 16),

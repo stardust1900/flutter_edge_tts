@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="flutter_edge_tts"
+        android:label="Edge TTS 配音"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

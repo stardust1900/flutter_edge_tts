@@ -1,7 +1,9 @@
-"""按 edge-tts 网站 favicon.svg 的视觉生成 Windows 多尺寸 ICO 图标。
+"""按 edge-tts 网站 favicon.svg 的视觉生成 Windows ICO 与 Android launcher 图标。
 
 用法:
     python scripts/build_app_icon.py
+    python scripts/build_app_icon.py --windows-only
+    python scripts/build_app_icon.py --android-only
 
 说明:
     直接按 favicon.svg 的渐变色、圆角矩形与三条音频柱用 Pillow 重绘,
@@ -17,7 +19,15 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = ROOT / "windows" / "runner" / "resources" / "app_icon.ico"
+ANDROID_RES = ROOT / "android" / "app" / "src" / "main" / "res"
 SIZES = [(16, 16), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)]
+ANDROID_SIZES = {
+    "mipmap-mdpi": 48,
+    "mipmap-hdpi": 72,
+    "mipmap-xhdpi": 96,
+    "mipmap-xxhdpi": 144,
+    "mipmap-xxxhdpi": 192,
+}
 
 C0 = (0xA5, 0xB4, 0xFC)
 C1 = (0xC4, 0xB5, 0xFD)
@@ -72,15 +82,27 @@ def build_icon() -> Image.Image:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--windows-only", action="store_true")
+    parser.add_argument("--android-only", action="store_true")
     args = parser.parse_args()
 
     icon = build_icon()
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    icon.save(args.out, format="ICO", sizes=SIZES)
 
-    with Image.open(args.out) as saved:
-        sizes = sorted(saved.ico.sizes())
+    if not args.android_only:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        icon.save(args.out, format="ICO", sizes=SIZES)
+        with Image.open(args.out) as saved:
+            sizes = sorted(saved.ico.sizes())
         print(f"Wrote {args.out} ({args.out.stat().st_size} bytes), sizes: {sizes}")
+
+    if not args.windows_only:
+        for folder, size in ANDROID_SIZES.items():
+            destination = ANDROID_RES / folder / "ic_launcher.png"
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            icon.resize((size, size), Image.Resampling.LANCZOS).save(
+                destination, format="PNG"
+            )
+            print(f"Wrote {destination} ({size}x{size})")
 
 
 if __name__ == "__main__":

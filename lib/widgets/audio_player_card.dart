@@ -95,12 +95,6 @@ class AudioPlayerCard extends StatelessWidget {
                                   playing ? strings.pause : strings.replay,
                                 ),
                               ),
-                              const Spacer(),
-                              TextButton.icon(
-                                onPressed: controller.stop,
-                                icon: const Icon(Icons.stop_circle_outlined),
-                                label: Text(strings.stop),
-                              ),
                             ],
                           ),
                         ],

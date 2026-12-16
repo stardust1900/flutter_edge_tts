@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_edge_tts/models/tts_request.dart';
@@ -29,8 +30,15 @@ class FakeEdgeTtsRepository extends EdgeTtsRepository {
 }
 
 class FakeAudioController extends AudioController {
+  final StreamController<PlayerState> _stateController =
+      StreamController<PlayerState>.broadcast();
+
+  int playFromStartCalls = 0;
+  int playCalls = 0;
+  int seekCalls = 0;
+
   @override
-  Stream<PlayerState> get stateStream => const Stream<PlayerState>.empty();
+  Stream<PlayerState> get stateStream => _stateController.stream;
 
   @override
   Stream<Duration> get positionStream => const Stream<Duration>.empty();
@@ -38,11 +46,24 @@ class FakeAudioController extends AudioController {
   @override
   Stream<Duration?> get durationStream => const Stream<Duration?>.empty();
 
+  void emitCompleted() {
+    _stateController.add(
+      PlayerState(false, ProcessingState.completed),
+    );
+  }
+
   @override
   Future<void> playBytes(Uint8List bytes) async {}
 
   @override
-  Future<void> play() async {}
+  Future<void> play() async {
+    playCalls++;
+  }
+
+  @override
+  Future<void> playFromStart() async {
+    playFromStartCalls++;
+  }
 
   @override
   Future<void> pause() async {}
@@ -51,10 +72,14 @@ class FakeAudioController extends AudioController {
   Future<void> stop() async {}
 
   @override
-  Future<void> seek(Duration position) async {}
+  Future<void> seek(Duration position) async {
+    seekCalls++;
+  }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() async {
+    await _stateController.close();
+  }
 }
 
 List<VoiceOption> sampleVoices() => const [

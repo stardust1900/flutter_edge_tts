@@ -10,7 +10,8 @@ import 'support/fakes.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Home screen renders and updates text counter', (tester) async {
+  testWidgets('Desktop home screen renders and updates text counter',
+      (tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final preferences = await PreferencesService.create();
     final controller = HomeController(
@@ -23,7 +24,11 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: HomeScreen(preferences: preferences, controller: controller),
+        home: HomeScreen(
+          preferences: preferences,
+          controller: controller,
+          forceAndroidLayout: false,
+        ),
       ),
     );
 
@@ -34,6 +39,6 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '你好世界');
     await tester.pump(const Duration(milliseconds: 900));
 
-    expect(find.textContaining('4 / 1500'), findsOneWidget);
+    expect(find.textContaining('4 / 5000'), findsOneWidget);
   });
 }

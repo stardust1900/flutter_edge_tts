@@ -1,17 +1,36 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import '../controllers/home_controller.dart';
 import '../l10n/app_strings.dart';
+import 'donation_dialog.dart';
+
+const DonationPrompt _donationPrompt = DonationPrompt();
+final Random _donationRandom = Random();
 
 class ActionBar extends StatelessWidget {
   const ActionBar({
     super.key,
     required this.controller,
     required this.strings,
+    this.shouldShowDonation,
   });
 
   final HomeController controller;
   final AppStrings strings;
+  final bool Function()? shouldShowDonation;
+
+  Future<void> _handleGenerate(BuildContext context) async {
+    final generation = controller.generate();
+    final shouldShow =
+        shouldShowDonation?.call() ?? _donationPrompt.shouldShow(_donationRandom);
+    if (shouldShow && context.mounted) {
+      unawaited(showDonationDialog(context, strings));
+    }
+    await generation;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,17 +48,7 @@ class ActionBar extends StatelessWidget {
               icon: busy ? null : Icons.auto_awesome,
               enabled: controller.canGenerate,
               busy: busy,
-              onTap: controller.generate,
-            ),
-            OutlinedButton.icon(
-              onPressed: busy ? controller.stop : null,
-              icon: const Icon(Icons.stop_circle_outlined),
-              label: Text(strings.stop),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                side: const BorderSide(color: Color(0xFFEF4444)),
-                foregroundColor: const Color(0xFFEF4444),
-              ),
+              onTap: () => _handleGenerate(context),
             ),
             OutlinedButton.icon(
               onPressed: controller.hasAudio ? controller.saveAudio : null,
